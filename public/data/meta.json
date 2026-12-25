@@ -1,0 +1,255 @@
+{
+ "site": "Fischipedia",
+ "rarities": [
+  {
+   "name": "Legendary",
+   "count": 689
+  },
+  {
+   "name": "Limited",
+   "count": 556
+  },
+  {
+   "name": "Rare",
+   "count": 225
+  },
+  {
+   "name": "Common",
+   "count": 197
+  },
+  {
+   "name": "Secret",
+   "count": 176
+  },
+  {
+   "name": "Uncommon",
+   "count": 169
+  },
+  {
+   "name": "Special",
+   "count": 151
+  },
+  {
+   "name": "Extinct",
+   "count": 150
+  },
+  {
+   "name": "Unusual",
+   "count": 147
+  },
+  {
+   "name": "Mythical",
+   "count": 140
+  },
+  {
+   "name": "Exotic",
+   "count": 99
+  },
+  {
+   "name": "Trash",
+   "count": 38
+  },
+  {
+   "name": "Unique",
+   "count": 19
+  },
+  {
+   "name": "Apex",
+   "count": 17
+  },
+  {
+   "name": "Relic",
+   "count": 14
+  },
+  {
+   "name": "Divine Secret",
+   "count": 12
+  },
+  {
+   "name": "Gemstone",
+   "count": 10
+  },
+  {
+   "name": "Fragment",
+   "count": 8
+  },
+  {
+   "name": "Limited+",
+   "count": 6
+  },
+  {
+   "name": "Seed",
+   "count": 5
+  },
+  {
+   "name": "Whistle",
+   "count": 2
+  },
+  {
+   "name": "Mirror",
+   "count": 2
+  }
+ ],
+ "source": "https://fischipedia.org/wiki/Fisch_Wiki",
+ "license": "CC BY-NC-SA 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+ "attribution": "Nội dung lấy từ Official Fisch Wiki (fischipedia.org), giấy phép CC BY-NC-SA 4.0.",
+ "builtAt": "2026-12-25T14:55:10Z",
+ "itemCount": 7906,
+ "categories": [
+  {
+   "id": "fish",
+   "name": "Bestiary / Fish",
+   "nameVi": "Cá",
+   "count": 2290
+  },
+  {
+   "id": "rods",
+   "name": "Fishing Rods",
+   "nameVi": "Cần câu",
+   "count": 297
+  },
+  {
+   "id": "bait",
+   "name": "Bait",
+   "nameVi": "Mồi",
+   "count": 137
+  },
+  {
+   "id": "enchantment",
+   "name": "Enchantment",
+   "nameVi": "Phù phép",
+   "count": 160
+  },
+  {
+   "id": "mutations",
+   "name": "Mutations",
+   "nameVi": "Đột biến",
+   "count": 428
+  },
+  {
+   "id": "items",
+   "name": "Items",
+   "nameVi": "Vật phẩm",
+   "count": 723
+  },
+  {
+   "id": "locations",
+   "name": "Islands / Locations",
+   "nameVi": "Địa điểm",
+   "count": 232
+  },
+  {
+   "id": "harpoon",
+   "name": "Harpoon",
+   "nameVi": "Súng lao",
+   "count": 17
+  },
+  {
+   "id": "spear",
+   "name": "Spear",
+   "nameVi": "Giáo",
+   "count": 15
+  },
+  {
+   "id": "npc",
+   "name": "NPC",
+   "nameVi": "NPC",
+   "count": 804
+  },
+  {
+   "id": "quest",
+   "name": "Quest",
+   "nameVi": "Nhiệm vụ",
+   "count": 1
+  },
+  {
+   "id": "boats",
+   "name": "Boats",
+   "nameVi": "Thuyền",
+   "count": 358
+  },
+  {
+   "id": "bobbers",
+   "name": "Bobbers",
+   "nameVi": "Phao",
+   "count": 405
+  },
+  {
+   "id": "totems",
+   "name": "Totems",
+   "nameVi": "Totem",
+   "count": 1
+  },
+  {
+   "id": "relics",
+   "name": "Relics",
+   "nameVi": "Thánh tích",
+   "count": 161
+  },
+  {
+   "id": "crafting",
+   "name": "Crafting",
+   "nameVi": "Chế tạo",
+   "count": 47
+  },
+  {
+   "id": "weather",
+   "name": "Weather",
+   "nameVi": "Thời tiết",
+   "count": 1
+  },
+  {
+   "id": "events",
+   "name": "Events",
+   "nameVi": "Sự kiện",
+   "count": 460
+  },
+  {
+   "id": "badges",
+   "name": "Badges",
+   "nameVi": "Huy hiệu",
+   "count": 97
+  },
+  {
+   "id": "titles",
+   "name": "Titles",
+   "nameVi": "Danh hiệu",
+   "count": 309
+  },
+  {
+   "id": "codes",
+   "name": "Codes",
+   "nameVi": "Mã quà tặng",
+   "count": 1
+  },
+  {
+   "id": "mechanics",
+   "name": "Game Mechanics",
+   "nameVi": "Cơ chế",
+   "count": 436
+  },
+  {
+   "id": "updates",
+   "name": "Update History",
+   "nameVi": "Lịch sử cập nhật",
+   "count": 462
+  },
+  {
+   "id": "other",
+   "name": "Other",
+   "nameVi": "Khác",
+   "count": 64
+  }
+ ],
+ "crawl": {
+  "found": 6946,
+  "fetched": 6924,
+  "unchanged": 0,
+  "redirects": 0,
+  "failed": 22,
+  "robotsBlocked": 0,
+  "startedAt": "2026-12-25T14:12:51Z",
+  "finishedAt": "2026-12-25T14:36:58Z"
+ }
+}
