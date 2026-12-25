@@ -1,0 +1,20 @@
+{
+ "source": "https://fischipedia.org/wiki/Fisch_Wiki",
+ "method": "HTML GET /wiki/<title>, no Action API (robots.txt)",
+ "pageFiles": 6895,
+ "pagesProcessed": 6895,
+ "items": 7906,
+ "searchRecords": 7906,
+ "categories": 24,
+ "crawl": {
+  "found": 6946,
+  "fetched": 967,
+  "unchanged": 5957,
+  "redirects": 0,
+  "failed": 22,
+  "robotsBlocked": 0,
+  "startedAt": "2026-12-25T17:02:30Z",
+  "finishedAt": "2026-12-25T17:09:05Z"
+ },
+ "builtAt": "2026-12-25T17:26:38Z"
+}

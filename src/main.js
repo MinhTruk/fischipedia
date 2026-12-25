@@ -291,13 +291,14 @@ function infoboxHtml(item) {
 }
 
 function tableHtml(t) {
-  return `<div class="table-wrap"><table class="wikitable">
+  const rows = t.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
+  const table = `<div class="table-wrap"><table class="wikitable">
     <thead><tr>${t.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead>
-    <tbody>${t.rows
-      .slice(0, 300)
-      .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
-      .join("")}</tbody>
+    <tbody>${rows}</tbody>
   </table></div>`;
+  // Long tables start folded; short ones stay open.
+  if (t.rows.length <= 8) return table;
+  return `<details class="fold"><summary>Bảng ${t.rows.length} dòng</summary>${table}</details>`;
 }
 
 async function renderItem(id) {
@@ -319,7 +320,7 @@ async function renderItem(id) {
   for (const s of item.sections || []) {
     if (s.heading) body.push(`<h2>${escapeHtml(s.heading)}</h2>`);
     for (const p of s.paragraphs || [])
-      body.push(`<p>${escapeHtml(p.length > 700 ? p.slice(0, 700) + "…" : p)}</p>`);
+      body.push(`<p>${escapeHtml(p)}</p>`);
     for (const t of s.tables || []) body.push(tableHtml(t));
     if (s.lists?.length)
       body.push(
@@ -370,7 +371,7 @@ async function renderItem(id) {
         <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">bài gốc</a> ·
         <a href="${meta.licenseUrl}" target="_blank" rel="noopener">${escapeHtml(meta.license)}</a> ·
         cập nhật ${fmtDate(item.updatedAt)}
-        <br />${escapeHtml(meta.attribution)} Mục này được diễn giải lại từ dữ liệu wiki, không sao chép toàn văn.
+        <br />${escapeHtml(meta.attribution)} Nội dung giữ nguyên từ bài gốc theo giấy phép ${escapeHtml(meta.license)}; đối chiếu tại bài gốc khi cần.
       </div>
     </article>`;
   window.scrollTo({ top: 0, behavior: "auto" });

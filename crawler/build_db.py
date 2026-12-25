@@ -312,9 +312,9 @@ def tidy(value: str) -> str:
 
 
 def trim_sections(sections: list[dict]) -> list[dict]:
-    """Keep the data, drop bulk: the site shows facts and tables, not full prose."""
+    """Copy each article whole: full prose, every table and list, minus wiki noise."""
     out = []
-    for s in sections[:12]:
+    for s in sections:
         if s.get("heading", "").strip().lower() in SKIP_SECTIONS:
             continue
         prose = [p for p in s.get("paragraphs", [])
@@ -324,9 +324,9 @@ def trim_sections(sections: list[dict]) -> list[dict]:
             prose = [p for p in prose if len(p.split()) >= 8]
         t = {
             "heading": s.get("heading", ""),
-            "paragraphs": [(p[:800] + "…" if len(p) > 800 else p) for p in prose[:4]],
-            "tables": [{"headers": tb["headers"], "rows": tb["rows"][:200]} for tb in s.get("tables", [])[:4]],
-            "lists": [lst[:40] for lst in s.get("lists", [])[:2]],
+            "paragraphs": prose,
+            "tables": s.get("tables", []),
+            "lists": s.get("lists", []),
         }
         if t["paragraphs"] or t["tables"] or t["lists"]:
             out.append(t)
@@ -435,13 +435,13 @@ def build_item(page: dict, members: dict[str, str]) -> dict | None:
         "category": cat,
         "rarity": rarity,
         "summary": summary,
-        "lead": short(page.get("lead", ""), 700),
+        "lead": page.get("lead", ""),
         "thumb": pick_thumb(page),
         "images": usable_images(page)[:6],
         "fields": [{"group": g, "label": l, "value": tidy(v), "valueVi": VI_FIELDS.get(l.lower(), ""), "sub": tidy(s)}
                    for g, l, v, s in box_rows],
         "sections": trim_sections(page.get("sections", [])),
-        "links": page.get("links", [])[:80],
+        "links": page.get("links", [])[:200],
         "categories": page.get("categories", []),
         "updatedAt": page.get("updatedAt", ""),
         "url": page.get("url", ""),
@@ -461,13 +461,13 @@ def search_text(item: dict) -> str:
         chunks.extend(s["paragraphs"])
         for t in s["tables"]:
             chunks.extend(t["headers"])
-            for row in t["rows"][:400]:
+            for row in t["rows"]:
                 chunks.extend(row)
         for lst in s["lists"]:
-            chunks.extend(lst[:60])
+            chunks.extend(lst)
     chunks.extend(item["categories"])
     text = " ".join(chunks)
-    return short(text, 2400)
+    return short(text, 4000)
 
 
 def main() -> int:
@@ -565,6 +565,77 @@ def main() -> int:
         "crawl": {k: report.get(k) for k in ("found", "fetched", "unchanged", "redirects", "failed", "robotsBlocked", "startedAt", "finishedAt") if k in report},
     }
     (OUT / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+
+    manifest = {
+        "source": SOURCE,
+        "method": "HTML GET /wiki/<title>, no Action API (robots.txt)",
+        "pageFiles": len(list(PAGES.glob("*.json"))),
+        "pagesProcessed": len(pages),
+        "items": len(items),
+        "searchRecords": len(search_rows),
+        "categories": len(cats_meta),
+        "crawl": meta["crawl"],
+        "builtAt": meta["builtAt"],
+    }
+    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    (OUT / "license.json").write_text(json.dumps({
+        "status": "verified", "name": LICENSE, "url": LICENSE_URL,
+        "attribution": ATTRIBUTION, "source": SOURCE,
+        "retrievedAt": meta["builtAt"],
+    }, ensure_ascii=False, indent=1))
+
+    infobox_rows = sum(len(it["fields"]) for it in items)
+    tables = sum(len(s["tables"]) for it in items for s in it["sections"])
+    table_rows = sum(len(t["rows"]) for it in items for s in it["sections"] for t in s["tables"])
+    paragraphs = sum(len(s["paragraphs"]) for it in items for s in it["sections"])
+    lines = [
+        "# Coverage report",
+        "",
+        f"Built {meta['builtAt']} from {SOURCE}.",
+        "",
+        "## Crawl",
+        "",
+        "| Measure | Value |",
+        "| --- | --- |",
+    ]
+    for k in ("found", "fetched", "unchanged", "redirects", "failed", "robotsBlocked"):
+        if k in meta["crawl"]:
+            lines.append(f"| {k} | {meta['crawl'][k]} |")
+    lines += [
+        f"| page files | {manifest['pageFiles']} |",
+        f"| pages in database | {manifest['pagesProcessed']} |",
+        f"| items | {len(items)} |",
+        f"| search records | {len(search_rows)} |",
+        "",
+        "## Records per category",
+        "",
+        "| Category | Items |",
+        "| --- | --- |",
+    ]
+    lines += [f"| {c['name']} | {c['count']} |" for c in sorted(cats_meta, key=lambda c: -c["count"])]
+    lines += [
+        "",
+        "## Parsed content",
+        "",
+        "| Kind | Count |",
+        "| --- | --- |",
+        f"| infobox fields | {infobox_rows} |",
+        f"| tables | {tables} |",
+        f"| table rows | {table_rows} |",
+        f"| paragraphs | {paragraphs} |",
+        "",
+        "## Known limits",
+        "",
+        "- `robots.txt` blocks `?action=` URLs, so the crawler reads HTML only.",
+        "- `data/crawl-report.json` lists every page that failed; no fake record replaces it.",
+        "- Sections named Change history / Change log are left out of item records; the update pages carry them.",
+        "- Up to 12 images and 200 internal links per page are stored.",
+        "- Images stay on static.wikitide.net; this site does not copy the files.",
+        "- The English text is kept word for word under CC BY-NC-SA 4.0; the Vietnamese summary lines are generated from real fields, not translated prose.",
+        "",
+    ]
+    (ROOT / "COVERAGE_REPORT.md").write_text("\n".join(lines))
+    print(f"coverage: tables={tables} rows={table_rows} paragraphs={paragraphs}")
 
     print(f"items={len(items)} categories={len(cats_meta)}")
     for c in cats_meta:

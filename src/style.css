@@ -54,6 +54,14 @@ body::before {
 
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
+
+/* Links that leave the current article are underlined, so a reader can see them. */
+.article p a, .article li a, .article td a, .article .cat-footer a,
+.side-card li a, .rail-card li a, .cat-tiles + p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
 a:visited { color: var(--link-visited); }
 
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
@@ -269,6 +277,10 @@ h1.first-heading {
 .infobox td { font-weight: 600; }
 
 /* ---------------------------------------------------------------- tables */
+.fold { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper-2); }
+.fold > summary { padding: 8px 12px; font-weight: 700; cursor: pointer; list-style-position: inside; }
+.fold > summary:hover { color: var(--link); }
+.fold > .table-wrap { margin: 0; border-top: 1px solid var(--line); }
 .table-wrap { overflow-x: auto; margin: 0 0 16px; }
 table.wikitable {
   width: 100%;

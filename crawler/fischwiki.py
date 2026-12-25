@@ -86,7 +86,10 @@ IRRELEVANT = (
 
 def clean(text: str) -> str:
     text = text.replace("\u00a0", " ").replace("\u200e", "").replace("\u200b", "")
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    # get_text(" ") puts a space before punctuation split across tags.
+    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+    return re.sub(r"\(\s+", "(", text)
 
 
 def slug(title: str) -> str:

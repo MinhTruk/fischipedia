@@ -18,6 +18,10 @@ lấy từ [Official Fisch Wiki](https://fischipedia.org/wiki/Fisch_Wiki).
 | Mục trong database | 7.906 |
 | Danh mục | 24 |
 
+`COVERAGE_REPORT.md` do `build_db.py` sinh lại sau mỗi lần dựng: số trang, số mục từng danh mục,
+số bảng và dòng đã phân tích, và các giới hạn đã biết. `public/data/manifest.json` và
+`public/data/license.json` giữ cùng số liệu và thông tin giấy phép cho bản đang chạy.
+
 Số liệu trên là từ lần crawl gần nhất; `public/data/meta.json` giữ con số của bản dựng đang chạy.
 Trang lỗi được ghi trong `data/state.json` và `data/crawl-report.json`, không được thay bằng dữ liệu giả.
 
@@ -28,8 +32,9 @@ Trang lỗi được ghi trong `data/state.json` và `data/crawl-report.json`, k
 - `robots.txt` của wiki chặn mọi URL có `?action=`, tức là **MediaWiki Action API không được dùng**.
   Crawler chỉ đọc HTML công khai ở `/wiki/<Tên_bài>` và kiểm tra `robots.txt` trước mỗi lần tải
   (`crawler/fischwiki.py`). Không có cơ chế vượt bảo vệ nào.
-- Nội dung được **cấu trúc hoá lại**: chỉ số, bảng, mô tả ngắn và liên kết. Site chỉ hiện trích đoạn
-  ngắn kèm liên kết tới bài gốc, không sao chép toàn văn.
+- Nội dung bài viết được **giữ nguyên từng chữ** (đoạn văn, bảng, danh sách) theo giấy phép
+  CC BY-NC-SA 4.0, kèm liên kết tới bài gốc và ghi công wiki trên mọi trang. Site không dùng cho
+  mục đích thương mại.
 
 ## Chạy cục bộ
 
