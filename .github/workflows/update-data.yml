@@ -45,9 +45,14 @@ jobs:
             fisch-crawl-
 
       - name: Crawl wiki
+        id: crawl
+        # Cloudflare blocks GitHub runner IPs with HTTP 403; the committed
+        # public/data then stays as the data source for the build.
+        continue-on-error: true
         run: python crawler/crawl.py --workers 8 --limit ${{ github.event.inputs.limit || 0 }}
 
       - name: Build database and search index
+        if: steps.crawl.outcome == 'success'
         run: python crawler/build_db.py
 
       - name: Check build output

@@ -117,6 +117,11 @@ bun scripts/check-search.mjs
 
 Bật Pages một lần trong repo: **Settings → Pages → Source: GitHub Actions**.
 
+Cloudflare chặn IP của máy chủ GitHub Actions bằng HTTP 403 khi tải `robots.txt`, nên bước crawl trong
+Actions được đặt `continue-on-error: true`. Khi crawl lỗi, workflow bỏ qua `build_db.py` và dựng trang
+từ `public/data/` đã commit sẵn. Muốn cập nhật dữ liệu mới thì chạy crawl trên máy của bạn (mục trên)
+rồi commit lại `public/data/`.
+
 `vite.config.js` đặt `base: "./"` nên site chạy đúng dưới subpath `https://<user>.github.io/<repo>/`.
 Điều hướng bằng hash (`#/c/fish`, `#/i/megalodon`) nên tải lại trang không bị 404.
 Không có API key hay secret nào trong repo.
