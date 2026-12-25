@@ -1,5 +1,5 @@
 {
-  "name": "blank-website",
+  "name": "fischipedia",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "minisearch": "^7.1.2"
   },
   "devDependencies": {
     "vite": "^8.3.0"

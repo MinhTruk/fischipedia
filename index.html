@@ -1,16 +1,91 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A fresh start for your website." />
-    <title>Blank website</title>
+    <title>Fischipedia – Bách khoa toàn thư Fisch</title>
+    <meta
+      name="description"
+      content="Fischipedia: tra cứu cá, cần câu, mồi, đột biến, phù phép, NPC, nhiệm vụ và mọi dữ liệu Fisch trong một thanh tìm kiếm."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='24' font-size='24'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E" />
+    <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <main>
-      <h1>Hello, world.</h1>
-      <p>Your website starts here.</p>
-    </main>
-    <script type="module" src="/src/main.js"></script>
+    <a class="skip" href="#main">Tới nội dung chính</a>
+
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Mở danh mục" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+
+      <a class="brand" href="#/" aria-label="Fischipedia, về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 12c3-4 7-6 11-6 3 0 6 2 7 6-1 4-4 6-7 6-4 0-8-2-11-6z" /></svg>
+        </span>
+        <span class="brand-text">FISCHI<span>PEDIA</span></span>
+      </a>
+
+      <div class="search" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Tìm cá, cần câu, mồi, NPC, đột biến… (nhấn /)"
+          aria-label="Tìm kiếm toàn bộ Fischipedia"
+          aria-controls="view"
+        />
+        <button class="icon-btn clear-btn" id="clearBtn" aria-label="Xoá tìm kiếm" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+
+      <button class="icon-btn" id="settingsBtn" aria-label="Thông tin và giấy phép">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v3m0 12v3M4.2 7.5l2.6 1.5m10.4 6 2.6 1.5M4.2 16.5l2.6-1.5m10.4-6 2.6-1.5" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="Danh mục">
+        <nav id="catNav" class="cat-nav"></nav>
+        <div class="sidebar-foot">
+          <p>
+            Dữ liệu từ <a href="https://fischipedia.org/wiki/Fisch_Wiki" target="_blank" rel="noopener">Official Fisch Wiki</a>,
+            giấy phép <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.
+          </p>
+        </div>
+      </aside>
+
+      <main id="main" class="main" tabindex="-1">
+        <div id="view" class="view"></div>
+      </main>
+    </div>
+
+    <dialog id="settingsDialog" class="dialog">
+      <form method="dialog" class="dialog-inner">
+        <header class="dialog-head">
+          <h2>Về Fischipedia</h2>
+          <button class="icon-btn" value="close" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </header>
+        <div id="settingsBody" class="dialog-body"></div>
+      </form>
+    </dialog>
+
+    <div id="live" class="visually-hidden" aria-live="polite"></div>
   </body>
 </html>

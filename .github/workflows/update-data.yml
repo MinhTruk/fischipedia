@@ -1,0 +1,87 @@
+name: Update data and deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Giới hạn số trang mới cho lần chạy này (0 = không giới hạn)"
+        required: false
+        default: "0"
+  schedule:
+    # Mỗi thứ Hai 03:00 UTC
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install crawler deps
+        run: pip install -r crawler/requirements.txt
+
+      # Cache the parsed page store so each run only parses changed pages.
+      - name: Restore crawl state
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/pages
+            data/state.json
+          key: fisch-crawl-${{ github.run_id }}
+          restore-keys: |
+            fisch-crawl-
+
+      - name: Crawl wiki
+        run: python crawler/crawl.py --workers 8 --limit ${{ github.event.inputs.limit || 0 }}
+
+      - name: Build database and search index
+        run: python crawler/build_db.py
+
+      - name: Check build output
+        run: |
+          test -f public/data/meta.json
+          test -f public/data/search.json
+          python - <<'PY'
+          import json, pathlib
+          meta = json.loads(pathlib.Path("public/data/meta.json").read_text())
+          assert meta["itemCount"] > 0, "empty database"
+          assert len(meta["categories"]) > 0, "no categories"
+          print("items:", meta["itemCount"], "categories:", len(meta["categories"]))
+          PY
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
