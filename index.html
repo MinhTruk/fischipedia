@@ -18,8 +18,9 @@
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://static.wikitide.net" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,800;1,700&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='24' font-size='24'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E" />
@@ -34,10 +35,7 @@
       </button>
 
       <a class="brand" href="#/" aria-label="Fischipedia, về trang chủ">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M3 12c3-4 7-6 11-6 3 0 6 2 7 6-1 4-4 6-7 6-4 0-8-2-11-6z" /></svg>
-        </span>
-        <span class="brand-text">FISCHI<span>PEDIA</span></span>
+        <span class="brand-text">Fischipedia</span>
       </a>
 
       <div class="search" role="search">
@@ -49,37 +47,72 @@
           type="search"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Tìm cá, cần câu, mồi, NPC, đột biến… (nhấn /)"
+          placeholder="Tìm trong Fischipedia (cá, cần câu, mồi, NPC, đột biến…)"
           aria-label="Tìm kiếm toàn bộ Fischipedia"
           aria-controls="view"
         />
+        <kbd>/</kbd>
         <button class="icon-btn clear-btn" id="clearBtn" aria-label="Xoá tìm kiếm" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
 
-      <button class="icon-btn" id="settingsBtn" aria-label="Thông tin và giấy phép">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 3v3m0 12v3M4.2 7.5l2.6 1.5m10.4 6 2.6 1.5M4.2 16.5l2.6-1.5m10.4-6 2.6-1.5" />
-        </svg>
-      </button>
+      <div class="top-right">
+        <button class="who" id="settingsBtn" aria-label="Về Fischipedia, giấy phép và số liệu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c1.5-4 4.2-6 7.5-6s6 2 7.5 6" /></svg>
+          <span class="label">Giấy phép</span>
+        </button>
+      </div>
     </header>
 
     <div class="layout">
       <aside class="sidebar" id="sidebar" aria-label="Danh mục">
-        <nav id="catNav" class="cat-nav"></nav>
-        <div class="sidebar-foot">
-          <p>
-            Dữ liệu từ <a href="https://fischipedia.org/wiki/Fisch_Wiki" target="_blank" rel="noopener">Official Fisch Wiki</a>,
-            giấy phép <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.
-          </p>
+        <a class="side-logo" href="#/" aria-label="Fischipedia, trang chính">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 12c3.2-4.2 7.3-6.3 11.4-6.3 3.4 0 6.6 2.1 7.6 6.3-1 4.2-4.2 6.3-7.6 6.3-4.1 0-8.2-2.1-11.4-6.3z" />
+            <circle cx="16.4" cy="11" r="0.9" />
+            <path d="M2.5 12 1 7.6M2.5 12 1 16.4" />
+          </svg>
+        </a>
+
+        <nav class="side-card" aria-label="Điều hướng">
+          <h2>Điều hướng</h2>
+          <ul>
+            <li><a href="#/">Trang chính</a></li>
+            <li><button type="button" id="focusSearch">Tìm kiếm</button></li>
+            <li><a href="#/c/fish">Cá</a></li>
+            <li><a href="#/c/updates">Cập nhật</a></li>
+          </ul>
+        </nav>
+
+        <nav class="side-card" id="catNav" aria-label="Danh mục"></nav>
+
+        <div class="side-foot">
+          Dữ liệu từ
+          <a href="https://fischipedia.org/wiki/Fisch_Wiki" target="_blank" rel="noopener">Official Fisch Wiki</a>,
+          giấy phép
+          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.
         </div>
       </aside>
 
       <main id="main" class="main" tabindex="-1">
         <div id="view" class="view"></div>
       </main>
+
+      <aside class="rail" aria-label="Thông tin thêm">
+        <div class="rail-card" id="railStats">
+          <h2>Thông tin</h2>
+        </div>
+        <div class="rail-card">
+          <h2>Thêm</h2>
+          <ul>
+            <li><a href="https://fischipedia.org/wiki/Fisch_Wiki" target="_blank" rel="noopener">Wiki gốc</a></li>
+            <li><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">Giấy phép CC BY-NC-SA 4.0</a></li>
+            <li><a href="#/c/mechanics">Cơ chế trò chơi</a></li>
+            <li><a href="#/c/codes">Code</a></li>
+          </ul>
+        </div>
+      </aside>
     </div>
 
     <dialog id="settingsDialog" class="dialog">

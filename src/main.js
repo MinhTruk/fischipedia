@@ -84,15 +84,25 @@ function renderNav() {
   if (!meta) return;
   const current = route().cat;
   const rows = meta.categories
+    .slice()
+    .sort((a, b) => a.nameVi.localeCompare(b.nameVi, "vi"))
     .map(
-      (c) => `<a class="cat-link${current === c.id ? " is-active" : ""}" href="#/c/${c.id}">
+      (c) => `<li><a class="${current === c.id ? "is-active" : ""}" href="#/c/${c.id}">
         <span>${escapeHtml(c.nameVi)}</span>
         <span class="count">${c.count.toLocaleString("vi-VN")}</span>
-      </a>`
+      </a></li>`
     )
     .join("");
-  $("#catNav").innerHTML = `<a class="cat-link${route().name === "home" ? " is-active" : ""}" href="#/">
-      <span>Tổng quan</span><span class="count">${meta.itemCount.toLocaleString("vi-VN")}</span></a>${rows}`;
+  $("#catNav").innerHTML = `<h2>Danh mục</h2><ul>${rows}</ul>`;
+
+  const crawl = meta.crawl || {};
+  $("#railStats").innerHTML = `<h2>Thông tin</h2>
+    <ul>
+      <li class="stat"><span>Mục dữ liệu</span><b>${meta.itemCount.toLocaleString("vi-VN")}</b></li>
+      <li class="stat"><span>Danh mục</span><b>${meta.categories.length}</b></li>
+      <li class="stat"><span>Trang nguồn</span><b>${(crawl.fetched || 0).toLocaleString("vi-VN")}</b></li>
+      <li class="stat"><span>Bản dựng</span><b>${fmtDate(meta.builtAt)}</b></li>
+    </ul>`;
 }
 
 function openSettings() {
@@ -127,13 +137,18 @@ function route() {
 }
 
 // ------------------------------------------------------------------ renders
-function skeletonList(n = 8) {
-  return `<div class="grid">${Array.from({ length: n })
-    .map(
-      () => `<div class="card skel"><div class="skel-thumb"></div>
-      <div class="skel-line w60"></div><div class="skel-line w90"></div><div class="skel-line w40"></div></div>`
-    )
-    .join("")}</div>`;
+// Category tile hues, mirroring the coloured button grid on the wiki front page.
+const HUES = [200, 186, 160, 268, 15, 340, 120, 40, 300, 175, 225, 55];
+
+const FISH_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M2.5 12c3.2-4.2 7.3-6.3 11.4-6.3 3.4 0 6.6 2.1 7.6 6.3-1 4.2-4.2 6.3-7.6 6.3-4.1 0-8.2-2.1-11.4-6.3z" />
+  <circle cx="16.4" cy="11" r="0.9" /><path d="M2.5 12 1 7.6M2.5 12 1 16.4" />
+</svg>`;
+
+function skeletonList(n = 6) {
+  return Array.from({ length: n })
+    .map(() => `<div class="skel-line w90"></div><div class="skel-line w60"></div>`)
+    .join("");
 }
 
 function errorBox(err, retry) {
@@ -153,37 +168,43 @@ function emptyBox(title, msg) {
 async function renderHome() {
   const meta = await loadMeta();
   const cats = meta.categories
+    .slice()
+    .sort((a, b) => a.nameVi.localeCompare(b.nameVi, "vi"))
     .map(
-      (c) => `<a class="cat-card" href="#/c/${c.id}">
-        <span class="cat-card-name">${escapeHtml(c.nameVi)}</span>
-        <span class="cat-card-en">${escapeHtml(c.name)}</span>
-        <span class="cat-card-count">${c.count.toLocaleString("vi-VN")} mục</span>
+      (c, i) => `<a href="#/c/${c.id}" style="--h:${HUES[i % HUES.length]}">
+        <span>${escapeHtml(c.nameVi)}</span>
+        <span class="n">${c.count.toLocaleString("vi-VN")}</span>
       </a>`
     )
     .join("");
 
+  document.title = "Fischipedia – Bách khoa toàn thư Fisch";
   view.innerHTML = `
-    <section class="hero">
-      <p class="eyebrow">Bách khoa toàn thư Fisch</p>
-      <h1>Mọi thứ trong Fisch,<br /><span class="accent">trong một lần tìm.</span></h1>
-      <p class="lede">Cá, cần câu, mồi, đột biến, phù phép, NPC, nhiệm vụ, địa điểm, cập nhật – tất cả
-        dữ kiện được lấy từ Official Fisch Wiki và xếp thành ${meta.itemCount.toLocaleString("vi-VN")} mục tra cứu.</p>
-      <div class="hero-actions">
-        <button class="btn primary" id="heroSearch">Bắt đầu tìm kiếm</button>
-        <a class="btn" href="#/c/${meta.categories[0]?.id || "fish"}">Xem ${escapeHtml(meta.categories[0]?.nameVi || "Cá")}</a>
+    <article class="article">
+      <div class="welcome">
+        <div class="welcome-mark">${FISH_SVG}</div>
+        <h1>Chào mừng đến với Fischipedia</h1>
+        <p class="tagline">Bản tra cứu tiếng Việt cho mọi thứ trong <em>Fisch</em>.</p>
+        <p class="counts"><b>${meta.itemCount.toLocaleString("vi-VN")}</b> mục tra cứu ·
+          <b>${meta.categories.length}</b> danh mục ·
+          <b>${(meta.crawl?.fetched || 0).toLocaleString("vi-VN")}</b> trang nguồn</p>
+        <div class="actions">
+          <button class="btn primary" id="heroSearch">Bắt đầu tìm kiếm</button>
+          <a class="btn" href="#/c/fish">Cá</a>
+          <a class="btn" href="#/c/rods">Cần câu</a>
+          <a class="btn" href="#/c/locations">Địa điểm</a>
+        </div>
       </div>
-      <dl class="stats">
-        <div><dt>Mục dữ liệu</dt><dd>${meta.itemCount.toLocaleString("vi-VN")}</dd></div>
-        <div><dt>Danh mục</dt><dd>${meta.categories.length}</dd></div>
-        <div><dt>Trang nguồn đã đọc</dt><dd>${(meta.crawl?.found || 0).toLocaleString("vi-VN")}</dd></div>
-        <div><dt>Cập nhật</dt><dd>${fmtDate(meta.builtAt)}</dd></div>
-      </dl>
-    </section>
-    <h2 class="section-title">Danh mục</h2>
-    <div class="cat-grid">${cats}</div>
-    <p class="note">${escapeHtml(meta.attribution)}
-      <a href="${meta.source}" target="_blank" rel="noopener">Bài viết gốc</a>.
-      Giấy phép <a href="${meta.licenseUrl}" target="_blank" rel="noopener">${escapeHtml(meta.license)}</a>.</p>`;
+      <div class="about-box"><p><b>Fisch</b> là trò chơi câu cá trên Roblox. Fischipedia đọc các trang công khai của
+        <a href="${meta.source}" target="_blank" rel="noopener">Official Fisch Wiki</a> rồi xếp dữ kiện thành
+        ${meta.itemCount.toLocaleString("vi-VN")} mục tra cứu: cá, cần câu, mồi, đột biến, phù phép, NPC, địa điểm,
+        nhiệm vụ và cập nhật. Mỗi mục giữ liên kết về bài gốc.</p></div>
+      <h2>Danh mục</h2>
+      <div class="cat-tiles">${cats}</div>
+      <p class="cat-footer">${escapeHtml(meta.attribution)}
+        <a href="${meta.source}" target="_blank" rel="noopener">Bài viết gốc</a>.
+        Giấy phép <a href="${meta.licenseUrl}" target="_blank" rel="noopener">${escapeHtml(meta.license)}</a>.</p>
+    </article>`;
   $("#heroSearch").addEventListener("click", () => input.focus());
 }
 
@@ -203,23 +224,27 @@ async function renderCategory(catId) {
   }
   const rows = await catList(catId);
   const rarities = [...new Set(rows.map((r) => r.rarity).filter(Boolean))];
+  document.title = `${cat.nameVi} – Fischipedia`;
   view.innerHTML = `
-    <nav class="crumbs"><a href="#/">Tổng quan</a><span>/</span><span>${escapeHtml(cat.nameVi)}</span></nav>
-    <header class="page-head">
-      <h1>${escapeHtml(cat.nameVi)} <span class="muted">· ${escapeHtml(cat.name)}</span></h1>
-      <p class="muted">${rows.length.toLocaleString("vi-VN")} mục, cập nhật từ wiki gốc.</p>
-    </header>
-    ${
-      rarities.length > 1
-        ? `<div class="chips" id="rarityChips">
-            <button class="chip is-active" data-r="">Tất cả</button>
-            ${rarities
-              .map((r) => `<button class="chip" data-r="${escapeHtml(r)}">${escapeHtml(r)}</button>`)
-              .join("")}
-          </div>`
-        : ""
-    }
-    <div id="catRows">${rowsHtml(rows)}</div>`;
+    <article class="article">
+      <nav class="article-tabs">
+        <a href="#/">Trang chính</a>
+        <a class="is-active" href="#/c/${cat.id}">${escapeHtml(cat.nameVi)}</a>
+      </nav>
+      <h1 class="first-heading">${escapeHtml(cat.nameVi)}</h1>
+      <p class="from-wiki">Từ Fischipedia · ${escapeHtml(cat.name)} · ${rows.length.toLocaleString("vi-VN")} mục</p>
+      ${
+        rarities.length > 1
+          ? `<div class="chips" id="rarityChips">
+              <button class="chip is-active" data-r="">Tất cả</button>
+              ${rarities
+                .map((r) => `<button class="chip" data-r="${escapeHtml(r)}">${escapeHtml(r)}</button>`)
+                .join("")}
+            </div>`
+          : ""
+      }
+      <div id="catRows">${rowsHtml(rows)}</div>
+    </article>`;
 
   const chips = $("#rarityChips");
   if (chips) {
@@ -235,44 +260,38 @@ async function renderCategory(catId) {
 
 function rowsHtml(rows) {
   if (!rows.length) return `<div class="state-box"><h2>Chưa có mục nào</h2><p class="muted">Danh mục này trống trong bản dữ liệu hiện tại.</p></div>`;
-  return `<div class="grid">${rows
-    .map(
-      (r) => `<a class="card" href="#/i/${encodeURIComponent(r.id)}">
-      ${r.thumb ? `<img class="thumb" src="${escapeHtml(r.thumb)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : `<div class="thumb thumb-empty"></div>`}
-      <h3>${escapeHtml(r.name)}</h3>
-      <div class="badges">${r.rarity ? `<span class="badge rarity">${escapeHtml(r.rarity)}</span>` : ""}</div>
-      <p class="card-summary">${escapeHtml(r.summary || "")}</p>
-      <p class="card-meta muted">${fmtDate(r.updatedAt)}</p>
-    </a>`
-    )
-    .join("")}</div>`;
+  return `<div class="table-wrap"><table class="list-table">
+    <thead><tr><th colspan="2">Tên</th><th class="hide-sm">Độ hiếm</th><th class="hide-sm">Cập nhật</th></tr></thead>
+    <tbody>${rows
+      .map(
+        (r) => `<tr>
+        <td style="width:46px">${r.thumb ? `<img src="${escapeHtml(r.thumb)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}</td>
+        <td><a class="name" href="#/i/${encodeURIComponent(r.id)}">${escapeHtml(r.name)}</a>
+          <div class="sub">${escapeHtml(r.summary || "")}</div></td>
+        <td class="hide-sm rarity">${escapeHtml(r.rarity || "")}</td>
+        <td class="hide-sm sub">${fmtDate(r.updatedAt)}</td>
+      </tr>`
+      )
+      .join("")}</tbody></table></div>`;
 }
 
-function fieldsHtml(item) {
+function infoboxHtml(item) {
   if (!item.fields?.length) return "";
-  const groups = new Map();
-  for (const f of item.fields) {
-    groups.set(f.group || "Thông tin", [...(groups.get(f.group || "Thông tin") || []), f]);
-  }
-  return [...groups.entries()]
+  const rows = item.fields
     .map(
-      ([group, rows]) => `<section class="panel">
-      <h2>${escapeHtml(FIELD_VI[group.toLowerCase()] || group)}</h2>
-      <dl class="facts">
-        ${rows
-          .map(
-            (f) => `<div><dt>${escapeHtml(FIELD_VI[f.label.toLowerCase()] || f.label)}</dt>
-          <dd>${escapeHtml(f.value)}${f.sub ? `<span class="sub"> · ${escapeHtml(f.sub)}</span>` : ""}</dd></div>`
-          )
-          .join("")}
-      </dl>
-    </section>`
+      (f) => `<tr><th>${escapeHtml(FIELD_VI[f.label.toLowerCase()] || f.label)}</th>
+      <td>${escapeHtml(f.value)}${f.sub ? ` <span class="muted">· ${escapeHtml(f.sub)}</span>` : ""}</td></tr>`
     )
     .join("");
+  return `<aside class="infobox">
+    <div class="ib-title">${escapeHtml(item.name)}</div>
+    ${item.thumb ? `<img src="${escapeHtml(item.thumb)}" alt="${escapeHtml(item.name)}" loading="eager" decoding="async" onerror="this.remove()" />` : ""}
+    <table><tbody>${rows}</tbody></table>
+  </aside>`;
 }
 
 function tableHtml(t) {
-  return `<div class="table-wrap"><table>
+  return `<div class="table-wrap"><table class="wikitable">
     <thead><tr>${t.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr></thead>
     <tbody>${t.rows
       .slice(0, 300)
@@ -282,7 +301,7 @@ function tableHtml(t) {
 }
 
 async function renderItem(id) {
-  view.innerHTML = `<div class="detail-skel">${skeletonList(1)}<div class="skel-line w60"></div><div class="skel-line w90"></div></div>`;
+  view.innerHTML = `<article class="article">${skeletonList(3)}</article>`;
   let item;
   try {
     item = await getJSON(DATA + `item/${id.slice(0, 2)}/${encodeURIComponent(id)}.json`);
@@ -296,79 +315,64 @@ async function renderItem(id) {
     .filter((x) => x.id && x.id !== item.id)
     .slice(0, 14);
 
-  const paragraphs = (item.sections || [])
-    .flatMap((s) => (s.heading ? s.paragraphs.map((p) => ({ h: s.heading, p })) : s.paragraphs.map((p) => ({ h: "", p }))))
-    .slice(0, 6);
-  const tables = (item.sections || []).flatMap((s) => s.tables.map((t) => ({ h: s.heading, t }))).slice(0, 6);
-  const lists = (item.sections || []).flatMap((s) => s.lists.map((l) => ({ h: s.heading, l }))).slice(0, 4);
+  const body = [];
+  for (const s of item.sections || []) {
+    if (s.heading) body.push(`<h2>${escapeHtml(s.heading)}</h2>`);
+    for (const p of s.paragraphs || [])
+      body.push(`<p>${escapeHtml(p.length > 700 ? p.slice(0, 700) + "…" : p)}</p>`);
+    for (const t of s.tables || []) body.push(tableHtml(t));
+    if (s.lists?.length)
+      body.push(
+        `<ul class="plain">${s.lists
+          .flat()
+          .slice(0, 60)
+          .map((li) => `<li>${escapeHtml(li)}</li>`)
+          .join("")}</ul>`
+      );
+  }
 
   document.title = `${item.name} – Fischipedia`;
   view.innerHTML = `
-    <nav class="crumbs"><a href="#/">Tổng quan</a><span>/</span>
-      <a href="#/c/${item.category}">${escapeHtml(catVi(item.category))}</a><span>/</span>
-      <span>${escapeHtml(item.name)}</span></nav>
+    <article class="article">
+      <nav class="article-tabs">
+        <a class="is-active" href="#/i/${encodeURIComponent(item.id)}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>
+          Bài viết</a>
+        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5H5V6h5" /></svg>
+          Nguồn</a>
+        <span class="article-tools"><a href="#/c/${item.category}">${escapeHtml(catVi(item.category))}</a></span>
+      </nav>
 
-    <article class="detail">
-      <header class="detail-head">
-        ${item.thumb ? `<img class="detail-img" src="${escapeHtml(item.thumb)}" alt="${escapeHtml(item.name)}" loading="eager" decoding="async" onerror="this.remove()" />` : ""}
-        <div>
-          <h1>${escapeHtml(item.name)}</h1>
-          <div class="badges">
-            <a class="badge cat" href="#/c/${item.category}">${escapeHtml(catVi(item.category))}</a>
-            ${item.rarity ? `<span class="badge rarity">${escapeHtml(item.rarity)}</span>` : ""}
-          </div>
-          <p class="summary-vi">${escapeHtml(item.summary || "")}</p>
-          <p class="muted small">Dữ liệu wiki cập nhật ${fmtDate(item.updatedAt)} · Bản dựng ${fmtDate(meta.builtAt)}</p>
-          <p class="small"><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Bài viết nguồn trên Fisch Wiki</a>
-            · <a href="${meta.licenseUrl}" target="_blank" rel="noopener">${escapeHtml(meta.license)}</a></p>
-        </div>
-      </header>
+      <h1 class="first-heading">${escapeHtml(item.name)}</h1>
+      <p class="from-wiki">Từ Fischipedia, bách khoa toàn thư Fisch</p>
 
-      ${fieldsHtml(item)}
+      ${infoboxHtml(item)}
 
-      ${paragraphs.length
-        ? `<section class="panel"><h2>Trích đoạn mô tả</h2>${paragraphs
-            .map(
-              (x) => `<figure class="excerpt">${x.h ? `<figcaption>${escapeHtml(x.h)}</figcaption>` : ""}
-              <p>${escapeHtml(x.p.length > 700 ? x.p.slice(0, 700) + "…" : x.p)}</p></figure>`
-            )
-            .join("")}
-          <p class="muted small">Trích từ wiki gốc, xem đầy đủ tại <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">bài viết nguồn</a>.</p>
-        </section>`
-        : ""}
-
-      ${tables.length
-        ? `<section class="panel"><h2>Bảng dữ liệu</h2>${tables
-            .map((x) => `${x.h ? `<h3>${escapeHtml(x.h)}</h3>` : ""}${tableHtml(x.t)}`)
-            .join("")}</section>`
-        : ""}
-
-      ${lists.length
-        ? `<section class="panel"><h2>Danh sách</h2>${lists
-            .map(
-              (x) => `${x.h ? `<h3>${escapeHtml(x.h)}</h3>` : ""}<ul>${x.l
-                .slice(0, 60)
-                .map((li) => `<li>${escapeHtml(li)}</li>`)
-                .join("")}</ul>`
-            )
-            .join("")}</section>`
-        : ""}
+      ${item.summary ? `<p class="summary-vi">${escapeHtml(item.summary)}</p>` : ""}
+      ${body.join("")}
 
       ${related.length
-        ? `<section class="panel"><h2>Liên quan</h2><div class="chips">${related
+        ? `<h2>Liên quan</h2><div class="chips">${related
             .map((r) => `<a class="chip" href="#/i/${encodeURIComponent(r.id)}">${escapeHtml(r.label)}</a>`)
-            .join("")}</div></section>`
+            .join("")}</div>`
         : ""}
 
       ${item.images?.length > 1
-        ? `<section class="panel"><h2>Hình ảnh</h2><div class="gallery">${item.images
+        ? `<h2>Hình ảnh</h2><div class="gallery">${item.images
             .map((i) => `<img src="${escapeHtml(i.src)}" alt="${escapeHtml(i.alt || item.name)}" loading="lazy" onerror="this.remove()" />`)
-            .join("")}</div></section>`
+            .join("")}</div>`
         : ""}
 
-      <p class="note">${escapeHtml(meta.attribution)} Mục này được diễn giải lại từ dữ liệu wiki, không sao chép toàn văn.</p>
+      <div class="cat-footer">Danh mục:
+        <a href="#/c/${item.category}">${escapeHtml(catVi(item.category))}</a>
+        ${item.rarity ? `· ${escapeHtml(item.rarity)}` : ""} ·
+        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">bài gốc</a> ·
+        <a href="${meta.licenseUrl}" target="_blank" rel="noopener">${escapeHtml(meta.license)}</a> ·
+        cập nhật ${fmtDate(item.updatedAt)}
+        <br />${escapeHtml(meta.attribution)} Mục này được diễn giải lại từ dữ liệu wiki, không sao chép toàn văn.
+      </div>
     </article>`;
-  $("#main").scrollTo?.({ top: 0 });
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
@@ -398,8 +402,8 @@ async function renderSearch() {
     renderHome();
     return;
   }
-  view.innerHTML = `<header class="page-head"><h1>Tìm kiếm</h1>
-    <p class="muted">Đang tải chỉ mục…</p></header>${skeletonList(6)}`;
+  view.innerHTML = `<article class="article"><h1 class="first-heading">Tìm kiếm</h1>
+    <p class="muted">Đang tải chỉ mục…</p>${skeletonList(6)}</article>`;
   try {
     await ensureIndex();
   } catch (err) {
@@ -427,14 +431,19 @@ async function renderSearch() {
   });
 
   view.innerHTML = `
-    <header class="page-head search-head">
-      <h1>${results.length.toLocaleString("vi-VN")} kết quả cho “${escapeHtml(q)}”</h1>
+    <article class="article">
+      <nav class="article-tabs">
+        <a href="#/">Trang chính</a>
+        <a class="is-active" href="#/s">Tìm kiếm</a>
+      </nav>
+      <h1 class="first-heading search-head">${results.length.toLocaleString("vi-VN")} kết quả cho “${escapeHtml(q)}”</h1>
       ${filtersOptions()}
-    </header>
-    ${results.length ? `<div class="results" id="results">${rows.join("")}</div>` : `<div class="state-box">
-      <h2>Không tìm thấy kết quả</h2>
-      <p class="muted">Thử từ khoá ngắn hơn, tên tiếng Anh, hoặc bỏ bộ lọc. Ví dụ: “shark”, “cần câu”, “meg”, “event”.</p>
-    </div>`}`;
+      ${results.length > 60 ? `<p class="from-wiki">Hiện 60 kết quả đầu trong ${results.length.toLocaleString("vi-VN")} kết quả gần đúng.</p>` : ""}
+      ${results.length ? `<div class="results" id="results">${rows.join("")}</div>` : `<div class="state-box">
+        <h2>Không tìm thấy kết quả</h2>
+        <p class="muted">Thử từ khoá ngắn hơn, tên tiếng Anh, hoặc bỏ bộ lọc. Ví dụ: “shark”, “cần câu”, “meg”, “event”.</p>
+      </div>`}
+    </article>`;
 
   $("#fCat").value = state.filter.category;
   $("#fRar").value = state.filter.rarity;
@@ -477,6 +486,10 @@ function boot() {
   $("#menuBtn").addEventListener("click", () => {
     const open = $("#sidebar").classList.toggle("is-open");
     $("#menuBtn").setAttribute("aria-expanded", String(open));
+  });
+  $("#focusSearch").addEventListener("click", () => {
+    $("#sidebar").classList.remove("is-open");
+    input.focus();
   });
 
   let t;
