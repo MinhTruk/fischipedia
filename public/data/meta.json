@@ -94,7 +94,7 @@
  "license": "CC BY-NC-SA 4.0",
  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
  "attribution": "Nội dung lấy từ Official Fisch Wiki (fischipedia.org), giấy phép CC BY-NC-SA 4.0.",
- "builtAt": "2026-12-25T14:55:10Z",
+ "builtAt": "2026-12-25T17:13:37Z",
  "itemCount": 7906,
  "categories": [
   {
@@ -244,12 +244,12 @@
  ],
  "crawl": {
   "found": 6946,
-  "fetched": 6924,
-  "unchanged": 0,
+  "fetched": 967,
+  "unchanged": 5957,
   "redirects": 0,
   "failed": 22,
   "robotsBlocked": 0,
-  "startedAt": "2026-12-25T14:12:51Z",
-  "finishedAt": "2026-12-25T14:36:58Z"
+  "startedAt": "2026-12-25T17:02:30Z",
+  "finishedAt": "2026-12-25T17:09:05Z"
  }
 }
